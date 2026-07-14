@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Transformation Dashboard 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F0F4F8;--surface:#FFFFFF;--card:#FFFFFF;--border:#DDE3EA;--border-light:#EEF1F5;
+  --accent:#00A651;--accent-dark:#007d3c;--accent-light:#E6F5EE;
+  --navy:#0F2A45;--warn:#F59E0B;--danger:#EF4444;
+  --text:#111827;--text2:#374151;--muted:#6B7280;--subtle:#9CA3AF;
+  --sf:#3B82F6;--sf-bg:#EFF6FF;--data:#00A651;--data-bg:#E6F5EE;
+  --ads:#D97706;--ads-bg:#FEF3C7;--ams:#8B5CF6;--ams-bg:#EDE9FE;
+  --cloud:#06B6D4;--cloud-bg:#ECFEFF;--cyber:#EF4444;--cyber-bg:#FEE2E2;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.5}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:52px;background:var(--navy);position:sticky;top:0;z-index:200}
+.logo-text{font-weight:700;font-size:15px;color:#fff;letter-spacing:.02em}
+.logo-text span{color:var(--accent);font-weight:400}
+.badge-year{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.15);padding:3px 10px;border-radius:4px}
+.file-zone{display:flex;align-items:center;gap:12px;padding:10px 28px;background:var(--accent-light);border-bottom:1px solid #b7e4cc}
+.file-zone.loaded{background:#EFF6FF;border-bottom-color:#bfdbfe}
+.file-zone label{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:7px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.file-zone label:hover{background:var(--accent-dark)}
+.file-zone input[type=file]{display:none}
+.file-status{font-size:12px;color:var(--accent-dark);font-weight:500}
+.file-status.idle{color:var(--muted);font-weight:400}
+.file-status.error{color:var(--danger)}
+.tab-bar{display:flex;padding:0 28px;background:var(--surface);border-bottom:2px solid var(--border)}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--muted);padding:13px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.tab-btn.active{color:var(--accent-dark);border-bottom-color:var(--accent)}
+.tab-btn:hover:not(.active){color:var(--text2)}
+.tab-panel{display:none;padding:24px 28px 56px}
+.tab-panel.active{display:block}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;border-top:3px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.kpi.warn{border-top-color:var(--warn)}.kpi.info{border-top-color:var(--sf)}
+.kpi-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.kpi-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--navy);line-height:1}
+.kpi-val.green{color:var(--accent-dark)}
+.kpi-sub{font-size:11px;color:var(--subtle);margin-top:5px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.sec-count{font-size:11px;color:var(--subtle)}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-lbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+select,input[type=text]{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:6px 10px;border-radius:6px;font-size:12px;font-family:inherit;outline:none;cursor:pointer}
+select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:auto;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:#F8FAFC;padding:9px 13px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--border)}
+thead th.num{text-align:right}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#F8FAFC}
+td{padding:9px 13px;vertical-align:middle}
+td.num{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px}
+td.wrap{white-space:normal;max-width:180px;font-size:11px;color:var(--muted)}
+.client-name{font-weight:600;color:var(--navy)}
+.opp-name{font-size:11px;color:var(--text2);max-width:160px;white-space:normal;display:block}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap}
+.b-sf{background:var(--sf-bg);color:var(--sf)}.b-data{background:var(--data-bg);color:var(--accent-dark)}
+.b-ads{background:var(--ads-bg);color:var(--ads)}.b-ams{background:var(--ams-bg);color:var(--ams)}
+.b-cloud{background:var(--cloud-bg);color:var(--cloud)}.b-cyber{background:var(--cyber-bg);color:var(--cyber)}
+.b-ms{background:#ECFDF5;color:#065F46}.b-fp{background:#EFF6FF;color:#1D4ED8}
+.b-sa{background:#FEF3C7;color:#92400E}.b-fc{background:#EDE9FE;color:#5B21B6}
+.b-st{background:var(--accent-light);color:var(--accent-dark)}.b-cu{background:var(--sf-bg);color:var(--sf)}
+.b-yes{background:#ECFDF5;color:#065F46}.b-no{background:#F9FAFB;color:var(--muted)}.b-na{background:#F9FAFB;color:#D1D5DB}
+.b-seg{background:#FEF3C7;color:#92400E}.b-ban{background:#EFF6FF;color:#1D4ED8}.b-ind{background:#EDE9FE;color:#5B21B6}
+.prog-outer{width:100%;background:#E5E7EB;border-radius:4px;height:5px}
+.prog-inner{height:5px;border-radius:4px}
+.pg-over{background:var(--warn)}.pg-good{background:var(--accent)}.pg-low{background:var(--danger)}
+.prog-pct{font-family:'JetBrains Mono',monospace;font-size:10px;margin-top:3px;font-weight:600}
+.pp-over{color:var(--warn)}.pp-good{color:var(--accent-dark)}.pp-low{color:var(--danger)}
+.mix{display:flex;height:5px;border-radius:3px;overflow:hidden;width:80px;gap:1px;margin-top:4px}
+.mix-s{height:100%}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.chart-card.wide{grid-column:1/-1}
+.chart-title{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.chart-sub{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
+svg.chart{width:100%;overflow:visible}
+.ax{font-size:10px;fill:var(--muted);font-family:'Inter',sans-serif}
+.bl{font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:600}
+.gl{stroke:#E5E7EB;stroke-width:1}
+.dot-ajuste{display:inline-block;width:6px;height:6px;background:var(--warn);border-radius:50%;margin-left:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-text">GFT <span>/ Sales Transformation</span></div>
+  <div class="badge-year">YTD 2026</div>
+</header>
+
+<div class="file-zone" id="file-zone">
+  <label>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Cargar Excel
+    <input type="file" id="excel-input" accept=".xlsx,.xls" onchange="loadExcel(this)">
+  </label>
+  <button onclick="exportToExcel()" style="display:inline-flex;align-items:center;gap:7px;background:#1D4ED8;color:#fff;font-size:12px;font-weight:600;padding:7px 14px;border-radius:6px;cursor:pointer;border:none;font-family:inherit">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Exportar Excel
+  </button>
+  <span class="file-status idle" id="file-status">Conectando con SharePoint...</span>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('oportunidades',this)">Oportunidades</button>
+  <button class="tab-btn" onclick="switchTab('objetivos',this)">Objetivos</button>
+  <button class="tab-btn" onclick="switchTab('analisis',this)">Analisis</button>
+</div>
+
+<!-- OPORTUNIDADES -->
+<div id="tab-oportunidades" class="tab-panel active">
+  <div class="kpi-row" id="kpi-opp"></div>
+  <div class="filters">
+    <span class="filter-lbl">Ver</span>
+    <select id="f-vendedor" onchange="renderOpp()"><option value="">Todos los vendedores</option></select>
+    <select id="f-offering" onchange="renderOpp()"><option value="">Todos los offerings</option></select>
+    <select id="f-origen" onchange="renderOpp()"><option value="">Todos los origenes</option><option>ST</option><option>CU</option></select>
+    <select id="f-sector" onchange="renderOpp()"><option value="">Todos los sectores</option></select>
+    <input id="f-search" type="text" placeholder="Buscar..." oninput="renderOpp()" style="width:180px">
+  </div>
+  <div class="sec-hdr">
+    <span class="sec-title">Listado</span>
+    <span class="sec-count" id="opp-count"></span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th>Cliente</th><th>Oportunidad</th><th>Sector</th><th>Vendedor</th>
+        <th>Offering</th>
+        <th class="num">Rev Bruto</th><th class="num">Rev Neto</th>
+        <th class="num">TCV Bruto</th><th class="num">TCV Cont. Neto</th>
+        <th>Contrato</th><th>Origen</th><th>Bid</th>
+        <th>CEM</th><th>DEM</th><th>Comentarios</th>
+      </tr></thead>
+      <tbody id="opp-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- OBJETIVOS -->
+<div id="tab-objetivos" class="tab-panel">
+  <div class="kpi-row" id="kpi-obj"></div>
+  <div class="sec-hdr"><span class="sec-title">Consecucion por vendedor</span></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th>Vendedor</th>
+        <th class="num">Obj Rev TCV</th><th class="num">Real Rev TCV</th><th>Consecucion</th>
+        <th class="num">Obj TCV</th><th class="num">Real TCV</th><th>Consecucion</th>
+        <th>Offerings</th>
+      </tr></thead>
+      <tbody id="obj-tbody"></tbody>
+    </table>
+  </div>
+  <div class="chart-card" style="margin-top:24px">
+    <div class="chart-title">Consecucion por vendedor <span class="chart-sub">izq: Revenue TCV 2026 | dcha: TCV</span></div>
+    <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><div style="width:24px;height:8px;background:#E5E7EB;border-radius:2px"></div>Objetivo</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><div style="width:24px;height:8px;background:#EF4444;border-radius:2px"></div>&lt;50%</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><div style="width:24px;height:8px;background:#F97316;border-radius:2px"></div>51-75%</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><div style="width:24px;height:8px;background:#F59E0B;border-radius:2px"></div>76-95%</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><div style="width:24px;height:8px;background:#00A651;border-radius:2px"></div>96-100%</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><div style="width:24px;height:8px;background:#00A651;border-radius:2px;box-shadow:0 0 0 2px #FFD700"></div>+100%</div>
+    </div>
+    <svg class="chart" id="ch-vendedor" height="280"></svg>
+  </div>
+</div>
+
+<!-- ANALISIS -->
+<div id="tab-analisis" class="tab-panel">
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Revenue neto por offering <span class="chart-sub">EUR</span></div>
+      <svg class="chart" id="ch-offering" height="220"></svg>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue neto por sector <span class="chart-sub">EUR</span></div>
+      <svg class="chart" id="ch-sector" height="220"></svg>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Origen ST vs CU <span class="chart-sub">revenue neto</span></div>
+      <svg class="chart" id="ch-origen" height="220"></svg>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Tipo de contrato <span class="chart-sub">num oportunidades</span></div>
+      <svg class="chart" id="ch-contrato" height="220"></svg>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══ PARAMETRIA (se sobreescribe al cargar Excel) ═══
+var SECTOR_CEM = {};
+var SECTOR_DEM = {};
+var CLIENTE_SECTOR = {};
+var CLIENTE_CM = {};
+var OFFERING_OWNER = {};
+var VEND_FULL = {Silvia:'Silvia San Francisco',Gretchens:'Gretchens',Pablo:'Pablo',Maria:'Maria Furio'};
+var MULT = {ST:1,CU:0.5};
+
+var OBJETIVOS = [];
+
+var RAW = [];
+
+function enrichOpps(raw){
+  return raw.map(function(o){
+    var m=MULT[o.org]||1;
+    var sector=CLIENTE_SECTOR[o.cliente]||'';
+    var tcvCont;
+    if(o.tcvPct!=null) tcvCont=o.tcvB*o.tcvPct;
+    else if(o.tcvFijo!=null) tcvCont=o.tcvFijo;
+    else tcvCont=o.tcvB;
+    return Object.assign({},o,{
+      revN:o.revB*m,
+      tcvContB:tcvCont,
+      tcvN:tcvCont*m,
+      tieneAjuste:(o.tcvPct!=null||o.tcvFijo!=null),
+      sector:sector,
+      cm:CLIENTE_CM[o.cliente]||'',
+      cem:SECTOR_CEM[sector]||'',
+      dem:SECTOR_DEM[sector]||''
+    });
+  });
+}
+var OPPS = enrichOpps(RAW);
+
+// ═══ HELPERS ═══
+function fmtEur(n){
+  if(n==null||n===0)return '\u2014';
+  return '\u20ac'+Math.round(n).toLocaleString('es-ES');
+}
+function fmtK(v){
+  if(!v||v===0)return '0';
+  if(v>=1000000)return (v/1e6).toFixed(1)+'M';
+  if(v>=1000)return (v/1000).toFixed(0)+'k';
+  return ''+Math.round(v);
+}
+function ofBadge(off){
+  if(!off)return '';
+  var cls={salesforce:'sf',data:'data',adesis:'ads',ams:'ams',cloud:'cloud',cyber:'cyber'}[off.toLowerCase()]||'data';
+  return '<span class="badge b-'+cls+'">'+off+'</span>';
+}
+function tcBadge(t){
+  var k={MS:'ms','FP':'fp','SA':'sa','FC':'fc'}[t]||'sa';
+  return '<span class="badge b-'+k+'">'+(t||'?')+'</span>';
+}
+function bidBadge(b){
+  var k=b==='Si'?'yes':(b==='No'?'no':'na');
+  return '<span class="badge b-'+k+'">'+b+'</span>';
+}
+function orgBadge(o){return '<span class="badge b-'+o.toLowerCase()+'">'+o+'</span>';}
+function secBadge(s){
+  var m={Seguros:'seg',Banca:'ban',Industria:'ind'};
+  return s?'<span class="badge b-'+(m[s]||'seg')+'">'+s+'</span>':'';
+}
+function progBar(real,obj){
+  if(!obj)return '<span style="color:var(--subtle);font-size:11px">sin obj</span>';
+  var p=real/obj*100,w=Math.min(p,100);
+  var cls=p>=100?'over':(p>=60?'good':'low');
+  return '<div class="prog-outer"><div class="prog-inner pg-'+cls+'" style="width:'+w+'%"></div></div><div class="prog-pct pp-'+cls+'">'+p.toFixed(0)+'%</div>';
+}
+function mixBar(offs,pcts){
+  var cm={salesforce:'var(--sf)',data:'var(--data)',adesis:'var(--ads)',ams:'var(--ams)',cloud:'var(--cloud)',cyber:'var(--cyber)'};
+  var segs='';
+  for(var i=0;i<offs.length;i++){
+    if(!offs[i])continue;
+    var col=cm[offs[i].toLowerCase()]||'var(--subtle)';
+    var w=(pcts[i]*100).toFixed(0);
+    segs+='<div class="mix-s" style="width:'+w+'%;background:'+col+'"></div>';
+  }
+  return segs?'<div class="mix">'+segs+'</div>':'';
+}
+
+// ═══ RENDER OPP ═══
+function renderOpp(){
+  var fV=document.getElementById('f-vendedor').value;
+  var fO=document.getElementById('f-offering').value;
+  var fOr=document.getElementById('f-origen').value;
+  var fS=document.getElementById('f-sector').value;
+  var fT=document.getElementById('f-search').value.toLowerCase();
+
+  var data=OPPS.filter(function(o){
+    if(fV&&o.vend!==fV)return false;
+    if(fOr&&o.org!==fOr)return false;
+    if(fS&&o.sector!==fS)return false;
+    if(fO){
+      var allOffs=[o.o1,o.o2,o.o3].map(function(x){return (x||'').toLowerCase();});
+      if(allOffs.indexOf(fO.toLowerCase())<0)return false;
+    }
+    if(fT&&o.cliente.toLowerCase().indexOf(fT)<0&&o.opp.toLowerCase().indexOf(fT)<0)return false;
+    return true;
+  });
+
+  var sumRev=0,sumRevB=0,sumTCV=0,nBid=0,nST=0;
+  data.forEach(function(o){sumRev+=o.revN;sumRevB+=o.revB;sumTCV+=o.tcvN;if(o.bid==='Si')nBid++;if(o.org==='ST')nST++;});
+
+  document.getElementById('kpi-opp').innerHTML=
+    '<div class="kpi"><div class="kpi-label">Oportunidades</div><div class="kpi-val green">'+data.length+'</div><div class="kpi-sub">ST: '+nST+' &middot; CU: '+(data.length-nST)+'</div></div>'+
+    '<div class="kpi"><div class="kpi-label">Revenue TCV Neto</div><div class="kpi-val">'+fmtEur(sumRev)+'</div><div class="kpi-sub">Bruto: '+fmtEur(sumRevB)+'</div></div>'+
+    '<div class="kpi info"><div class="kpi-label">TCV Cont. Total Neto</div><div class="kpi-val">'+fmtEur(sumTCV)+'</div></div>'+
+    '<div class="kpi warn"><div class="kpi-label">Con Bid Office</div><div class="kpi-val">'+nBid+'</div><div class="kpi-sub">de '+data.length+' oportunidades</div></div>';
+
+  document.getElementById('opp-count').textContent=data.length+' registros';
+
+  var rows='';
+  data.forEach(function(o){
+    var noVend=o.vend||'<span style="color:var(--subtle)">\u2014</span>';
+    var badgesOff=[o.o1,o.o2,o.o3].filter(Boolean).map(ofBadge).join(' ');
+    if(!badgesOff)badgesOff='<span style="color:var(--subtle);font-size:11px">\u2014</span>';
+    var mix=mixBar([o.o1,o.o2,o.o3],[o.p1||0,o.p2||0,o.p3||0]);
+    var ajusteMark=o.tieneAjuste?'<span class="dot-ajuste" title="TCV ajustado por renovacion"></span>':'';
+    rows+='<tr>'+
+      '<td><span class="client-name">'+o.cliente+'</span></td>'+
+      '<td><span class="opp-name">'+o.opp+'</span></td>'+
+      '<td>'+secBadge(o.sector)+'</td>'+
+      '<td style="font-size:12px">'+noVend+'</td>'+
+      '<td>'+badgesOff+mix+'</td>'+
+      '<td class="num">'+fmtEur(o.revB)+'</td>'+
+      '<td class="num">'+fmtEur(o.revN)+'</td>'+
+      '<td class="num" style="color:var(--muted)">'+fmtEur(o.tcvB)+'</td>'+
+      '<td class="num">'+fmtEur(o.tcvN)+ajusteMark+'</td>'+
+      '<td>'+tcBadge(o.tc)+'</td>'+
+      '<td>'+orgBadge(o.org)+'</td>'+
+      '<td>'+bidBadge(o.bid)+'</td>'+
+      '<td style="font-size:11px">'+o.cem+'</td>'+
+      '<td style="font-size:11px">'+o.dem+'</td>'+
+      '<td class="wrap">'+o.com+'</td>'+
+    '</tr>';
+  });
+  document.getElementById('opp-tbody').innerHTML=rows;
+}
+
+// ═══ COMPUTE REALES ═══
+function computeReales(){
+  var r={};
+  OBJETIVOS.forEach(function(p){r[p.n]={rev:0,tcv:0,offs:[]};});
+  OPPS.forEach(function(o){
+    var offerings=[{k:o.o1,p:o.p1||0},{k:o.o2,p:o.p2||0},{k:o.o3,p:o.p3||0}];
+    offerings.forEach(function(of){
+      if(!of.k)return;
+      var own=OFFERING_OWNER[of.k.toLowerCase()];
+      if(own&&r[own]){
+        r[own].rev+=o.revN*of.p;
+        r[own].tcv+=o.tcvN*of.p;
+        if(r[own].offs.indexOf(of.k)<0)r[own].offs.push(of.k);
+      }
+    });
+    var vendFull=VEND_FULL[o.vend]||'';
+    if(vendFull&&r[vendFull]){
+      var alreadyCounted=offerings.some(function(of){return of.k&&OFFERING_OWNER[of.k.toLowerCase()]===vendFull;});
+      if(!alreadyCounted){r[vendFull].rev+=o.revN;r[vendFull].tcv+=o.tcvN;}
+    }
+  });
+  return r;
+}
+
+// ═══ RENDER OBJETIVOS ═══
+function renderObj(){
+  var reales=computeReales();
+  var totOR=0,totOT=0,totRR=0,totRT=0,nOver=0;
+  OBJETIVOS.forEach(function(p){
+    totOR+=p.objRev;totOT+=p.objTCV;
+    var rv=(reales[p.n]||{rev:0}).rev,rt=(reales[p.n]||{tcv:0}).tcv;
+    totRR+=rv;totRT+=rt;
+    if(rv>=p.objRev)nOver++;
+  });
+  document.getElementById('kpi-obj').innerHTML=
+    '<div class="kpi"><div class="kpi-label">En objetivo Rev TCV</div><div class="kpi-val green">'+nOver+'/'+OBJETIVOS.length+'</div></div>'+
+    '<div class="kpi"><div class="kpi-label">Obj Revenue TCV 2026</div><div class="kpi-val">'+fmtEur(totOR)+'</div></div>'+
+    '<div class="kpi"><div class="kpi-label">Real Revenue TCV 2026</div><div class="kpi-val green">'+fmtEur(totRR)+'</div><div class="kpi-sub">'+(totRR/totOR*100).toFixed(0)+'% del objetivo</div></div>'+
+    '<div class="kpi info"><div class="kpi-label">Consecucion TCV</div><div class="kpi-val">'+(totRT/totOT*100).toFixed(0)+'%</div><div class="kpi-sub">'+fmtEur(totRT)+' de '+fmtEur(totOT)+'</div></div>';
+
+  var rows='';
+  OBJETIVOS.forEach(function(p){
+    var r=reales[p.n]||{rev:0,tcv:0,offs:[]};
+    rows+='<tr>'+
+      '<td><strong style="color:var(--navy)">'+p.n+'</strong></td>'+
+      '<td class="num">'+fmtEur(p.objRev)+'</td>'+
+      '<td class="num">'+fmtEur(r.rev)+'</td>'+
+      '<td style="min-width:130px">'+progBar(r.rev,p.objRev)+'</td>'+
+      '<td class="num">'+fmtEur(p.objTCV)+'</td>'+
+      '<td class="num">'+fmtEur(r.tcv)+'</td>'+
+      '<td style="min-width:130px">'+progBar(r.tcv,p.objTCV)+'</td>'+
+      '<td>'+(r.offs.map(ofBadge).join(' ')||'<span style="color:var(--subtle);font-size:11px">\u2014</span>')+'</td>'+
+    '</tr>';
+  });
+  document.getElementById('obj-tbody').innerHTML=rows;
+}
+
+// ═══ CHARTS ═══
+function svgBar(id,items,colorFn,fmtFn){
+  var el=document.getElementById(id);
+  if(!el)return;
+  var W=el.parentElement.clientWidth-40||460,H=200,mL=60,mB=30,mT=14,mR=10;
+  var cW=W-mL-mR,cH=H-mB-mT;
+  var maxV=0;items.forEach(function(i){if(i.v>maxV)maxV=i.v;});if(!maxV)maxV=1;
+  var bW=Math.max(Math.floor(cW/items.length*0.55),10);
+  var gap=(cW-bW*items.length)/(items.length+1);
+  var out='<line x1="'+mL+'" x2="'+mL+'" y1="'+mT+'" y2="'+(mT+cH)+'" stroke="#D1D5DB" stroke-width="1"/>';
+  out+='<line x1="'+mL+'" x2="'+(mL+cW)+'" y1="'+(mT+cH)+'" y2="'+(mT+cH)+'" stroke="#D1D5DB" stroke-width="1"/>';
+  for(var i=0;i<=4;i++){
+    var gy=mT+cH-cH*i/4;
+    out+='<line x1="'+mL+'" x2="'+(mL+cW)+'" y1="'+gy+'" y2="'+gy+'" class="gl"/>';
+    out+='<text x="'+(mL-5)+'" y="'+(gy+4)+'" text-anchor="end" class="ax">'+fmtFn(maxV*i/4)+'</text>';
+  }
+  items.forEach(function(item,idx){
+    var x=mL+gap+idx*(bW+gap);
+    var bh=Math.max((item.v/maxV)*cH,2),y=mT+cH-bh;
+    var col=colorFn(item.k);
+    out+='<rect x="'+x+'" y="'+y+'" width="'+bW+'" height="'+bh+'" fill="'+col+'" rx="3"/>';
+    out+='<text x="'+(x+bW/2)+'" y="'+(y-4)+'" text-anchor="middle" class="bl" fill="'+col+'">'+fmtFn(item.v)+'</text>';
+    out+='<text x="'+(x+bW/2)+'" y="'+(mT+cH+14)+'" text-anchor="middle" class="ax">'+item.k+'</text>';
+  });
+  el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=out;
+}
+
+function svgDonut(id,items,colorFn){
+  var el=document.getElementById(id);if(!el)return;
+  var W=el.parentElement.clientWidth-40||460,H=200;
+  var total=0;items.forEach(function(i){total+=i.v;});if(!total)total=1;
+  var cx=W*0.3,cy=H/2,R=68,ri=38,angle=-Math.PI/2;
+  var out='',leg='';
+  items.forEach(function(item,idx){
+    if(!item.v)return;
+    var sweep=2*Math.PI*(item.v/total);
+    var x1=cx+R*Math.cos(angle),y1=cy+R*Math.sin(angle);
+    var x2=cx+R*Math.cos(angle+sweep),y2=cy+R*Math.sin(angle+sweep);
+    var x3=cx+ri*Math.cos(angle+sweep),y3=cy+ri*Math.sin(angle+sweep);
+    var x4=cx+ri*Math.cos(angle),y4=cy+ri*Math.sin(angle);
+    var lg=sweep>Math.PI?1:0,col=colorFn(item.k);
+    out+='<path d="M'+x1+','+y1+' A'+R+','+R+' 0 '+lg+',1 '+x2+','+y2+' L'+x3+','+y3+' A'+ri+','+ri+' 0 '+lg+',0 '+x4+','+y4+'Z" fill="'+col+'"/>';
+    var lx=W*0.6,ly=30+idx*26;
+    leg+='<rect x="'+lx+'" y="'+(ly-11)+'" width="11" height="11" fill="'+col+'" rx="2"/>';
+    leg+='<text x="'+(lx+16)+'" y="'+ly+'" class="ax" font-size="11" fill="var(--text2)">'+item.k+' \u2013 '+fmtK(item.v)+'</text>';
+    angle+=sweep;
+  });
+  el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=out+leg;
+}
+
+function pctColor(p){
+  return p>100?'#00A651':p>=96?'#00A651':p>=76?'#F59E0B':p>=51?'#F97316':'#EF4444';
+}
+
+function renderVendedorChart(){
+  var reales=computeReales();
+  var el=document.getElementById('ch-vendedor');if(!el)return;
+  var W=el.parentElement.clientWidth-40||900,H=260,mL=72,mB=44,mT=16,mR=16;
+  var cW=W-mL-mR,cH=H-mB-mT;
+  var maxV=0;
+  OBJETIVOS.forEach(function(p){
+    var r=reales[p.n]||{rev:0,tcv:0};
+    if(p.objRev>maxV)maxV=p.objRev;if(r.rev>maxV)maxV=r.rev;
+    if(p.objTCV>maxV)maxV=p.objTCV;if(r.tcv>maxV)maxV=r.tcv;
+  });
+  if(!maxV)maxV=1;maxV*=1.08;
+  var groupW=cW/OBJETIVOS.length,bW=Math.max(Math.floor(groupW*0.22),10),gap=4;
+  var out='';
+  out+='<line x1="'+mL+'" x2="'+mL+'" y1="'+mT+'" y2="'+(mT+cH)+'" stroke="#D1D5DB" stroke-width="1"/>';
+  out+='<line x1="'+mL+'" x2="'+(mL+cW)+'" y1="'+(mT+cH)+'" y2="'+(mT+cH)+'" stroke="#D1D5DB" stroke-width="1"/>';
+  for(var gi=0;gi<=5;gi++){
+    var gy=mT+cH-cH*gi/5;
+    out+='<line x1="'+mL+'" x2="'+(mL+cW)+'" y1="'+gy+'" y2="'+gy+'" stroke="#F3F4F6" stroke-width="1"/>';
+    out+='<text x="'+(mL-6)+'" y="'+(gy+4)+'" text-anchor="end" class="ax">'+fmtK(maxV*gi/5)+'</text>';
+  }
+  OBJETIVOS.forEach(function(p,idx){
+    var gx=mL+idx*groupW+groupW/2;
+    var r=reales[p.n]||{rev:0,tcv:0};
+    // Barra Rev
+    var x1=gx-gap/2-bW;
+    var objRevH=(p.objRev/maxV)*cH;
+    var realRevH=(Math.min(r.rev,p.objRev)/maxV)*cH;
+    var pctRev=p.objRev>0?r.rev/p.objRev*100:0;
+    var colRev=pctColor(pctRev);
+    out+='<rect x="'+x1+'" y="'+(mT+cH-objRevH)+'" width="'+bW+'" height="'+objRevH+'" fill="#E5E7EB" rx="3"/>';
+    out+='<rect x="'+x1+'" y="'+(mT+cH-realRevH)+'" width="'+bW+'" height="'+realRevH+'" fill="'+colRev+'" rx="3"/>';
+    if(r.rev>p.objRev){
+      var eh=Math.min(((r.rev-p.objRev)/maxV)*cH,12);
+      out+='<rect x="'+x1+'" y="'+(mT+cH-objRevH-eh)+'" width="'+bW+'" height="'+eh+'" fill="#FFD700" rx="2"/>';
+      out+='<rect x="'+x1+'" y="'+(mT+cH-objRevH-eh)+'" width="'+bW+'" height="'+(objRevH+eh)+'" fill="none" stroke="#FFD700" stroke-width="1.5" rx="3"/>';
+    }
+    out+='<text x="'+(x1+bW/2)+'" y="'+(mT+cH-objRevH-6)+'" text-anchor="middle" class="ax" font-size="8.5" fill="'+colRev+'" font-weight="600">'+pctRev.toFixed(0)+'%</text>';
+    // Barra TCV
+    var x2=gx+gap/2;
+    var objTCVH=(p.objTCV/maxV)*cH;
+    var realTCVH=(Math.min(r.tcv,p.objTCV)/maxV)*cH;
+    var pctTCV=p.objTCV>0?r.tcv/p.objTCV*100:0;
+    var colTCV=pctColor(pctTCV);
+    out+='<rect x="'+x2+'" y="'+(mT+cH-objTCVH)+'" width="'+bW+'" height="'+objTCVH+'" fill="#E5E7EB" rx="3" opacity="0.8"/>';
+    out+='<rect x="'+x2+'" y="'+(mT+cH-realTCVH)+'" width="'+bW+'" height="'+realTCVH+'" fill="'+colTCV+'" rx="3" opacity="0.7"/>';
+    if(r.tcv>p.objTCV){
+      var eh2=Math.min(((r.tcv-p.objTCV)/maxV)*cH,12);
+      out+='<rect x="'+x2+'" y="'+(mT+cH-objTCVH-eh2)+'" width="'+bW+'" height="'+eh2+'" fill="#FFD700" rx="2" opacity="0.7"/>';
+      out+='<rect x="'+x2+'" y="'+(mT+cH-objTCVH-eh2)+'" width="'+bW+'" height="'+(objTCVH+eh2)+'" fill="none" stroke="#FFD700" stroke-width="1.5" rx="3"/>';
+    }
+    out+='<text x="'+(x2+bW/2)+'" y="'+(mT+cH-objTCVH-6)+'" text-anchor="middle" class="ax" font-size="8.5" fill="'+colTCV+'" font-weight="600">'+pctTCV.toFixed(0)+'%</text>';
+    // Labels
+    var nombre=p.n.split(' ')[0];
+    out+='<text x="'+gx+'" y="'+(mT+cH+16)+'" text-anchor="middle" class="ax" font-size="10" font-weight="600" fill="var(--navy)">'+nombre+'</text>';
+    out+='<text x="'+(x1+bW/2)+'" y="'+(mT+cH+28)+'" text-anchor="middle" class="ax" font-size="8">Rev</text>';
+    out+='<text x="'+(x2+bW/2)+'" y="'+(mT+cH+28)+'" text-anchor="middle" class="ax" font-size="8">TCV</text>';
+  });
+  el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=out;
+}
+
+function renderCharts(){
+  var OCOL={Salesforce:'var(--sf)',Data:'var(--data)',Adesis:'var(--ads)',AMS:'var(--ams)',Cloud:'var(--cloud)',Cyber:'var(--cyber)'};
+  var SCOL={Seguros:'var(--ads)',Banca:'var(--sf)',Industria:'var(--ams)'};
+  var byOff={};
+  OPPS.forEach(function(o){
+    [{k:o.o1,p:o.p1},{k:o.o2,p:o.p2},{k:o.o3,p:o.p3}].forEach(function(of){
+      if(of.k)byOff[of.k]=(byOff[of.k]||0)+o.revN*(of.p||0);
+    });
+  });
+  svgBar('ch-offering',Object.keys(byOff).map(function(k){return{k:k,v:byOff[k]};}).sort(function(a,b){return b.v-a.v;}),function(k){return OCOL[k]||'var(--muted)';},fmtK);
+  var bySec={};
+  OPPS.forEach(function(o){if(o.sector)bySec[o.sector]=(bySec[o.sector]||0)+o.revN;});
+  svgBar('ch-sector',Object.keys(bySec).map(function(k){return{k:k,v:bySec[k]};}),function(k){return SCOL[k]||'var(--muted)';},fmtK);
+  var byOrg={ST:0,CU:0};
+  OPPS.forEach(function(o){byOrg[o.org]=(byOrg[o.org]||0)+o.revN;});
+  svgDonut('ch-origen',[{k:'ST',v:byOrg.ST},{k:'CU',v:byOrg.CU}],function(k){return k==='ST'?'var(--accent)':'var(--sf)';});
+  var byTC={};
+  OPPS.forEach(function(o){var t=o.tc;byTC[t]=(byTC[t]||0)+1;});
+  var TC_COL={MS:'#065F46',FP:'#1D4ED8',SA:'#92400E',FC:'#5B21B6'};
+  svgDonut('ch-contrato',Object.keys(byTC).map(function(k){return{k:k,v:byTC[k]};}).sort(function(a,b){return b.v-a.v;}),function(k){return TC_COL[k]||'var(--muted)';});
+  renderVendedorChart();
+}
+
+// ═══ FILTROS ═══
+function buildFilters(){
+  var sv=document.getElementById('f-vendedor');
+  var so=document.getElementById('f-offering');
+  var ss=document.getElementById('f-sector');
+  sv.innerHTML='<option value="">Todos los vendedores</option>';
+  so.innerHTML='<option value="">Todos los offerings</option>';
+  ss.innerHTML='<option value="">Todos los sectores</option>';
+  var vends=[],offs=[],sects=[];
+  OPPS.forEach(function(o){
+    if(o.vend&&vends.indexOf(o.vend)<0)vends.push(o.vend);
+    [o.o1,o.o2,o.o3].forEach(function(x){if(x&&offs.indexOf(x)<0)offs.push(x);});
+    if(o.sector&&sects.indexOf(o.sector)<0)sects.push(o.sector);
+  });
+  vends.sort().forEach(function(v){var opt=document.createElement('option');opt.value=v;opt.textContent=v;sv.appendChild(opt);});
+  offs.sort().forEach(function(v){var opt=document.createElement('option');opt.value=v;opt.textContent=v;so.appendChild(opt);});
+  sects.sort().forEach(function(v){var opt=document.createElement('option');opt.value=v;opt.textContent=v;ss.appendChild(opt);});
+}
+
+// ═══ LECTOR EXCEL ═══
+function loadExcel(input){
+  var file=input.files[0];if(!file)return;
+  var statusEl=document.getElementById('file-status');
+  var zoneEl=document.getElementById('file-zone');
+  statusEl.className='file-status';statusEl.textContent='Cargando...';
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var wb2=XLSX.read(e.target.result,{type:'array'});
+
+      // Lee Parametria para catálogos dinámicos
+      var wsp=wb2.Sheets['Parametria'];
+      if(wsp){
+        var prows=XLSX.utils.sheet_to_json(wsp,{header:1});
+        // Reconstruir mapas desde la hoja de parametria
+        // Offerings (col A desde fila 3): A=Offering, B=Responsable
+        var newOwner={};
+        var newCEM={},newDEM={},newCSec={},newCCM={};
+        prows.forEach(function(row,ri){
+          if(ri<2)return; // saltar titulo y cabeceras
+          // Col A-B: Offering -> Responsable
+          if(row[0]&&row[1]){var ok=row[0].toLowerCase().replace(/\s/g,'');newOwner[ok]=row[1];}
+          // Col D: Vendedores (solo col D)
+          // Col F-G: Tipo contrato (solo display, no necesita mapa JS)
+          // Col I: Bid office
+          // Col K: Origen
+          // Col M(12)-N(13)-O(14): Sector -> CEM/DEM
+          if(row[12]&&row[13])newCEM[row[12]]=row[13];
+          if(row[12]&&row[14])newDEM[row[12]]=row[14];
+          // Col Q(16)-R(17)-S(18): Cliente -> Sector / CM
+          if(row[16]&&row[17])newCSec[row[16]]=row[17];
+          if(row[16]&&row[18]!=null)newCCM[row[16]]=row[18];
+        });
+        if(Object.keys(newOwner).length)OFFERING_OWNER=newOwner;
+        if(Object.keys(newCEM).length)SECTOR_CEM=newCEM;
+        if(Object.keys(newDEM).length)SECTOR_DEM=newDEM;
+        if(Object.keys(newCSec).length)CLIENTE_SECTOR=newCSec;
+        if(Object.keys(newCCM).length)CLIENTE_CM=newCCM;
+      }
+
+      // Lee Objetivos
+      var ws2=wb2.Sheets['Objetivos ST'];
+      if(ws2){
+        var orows=XLSX.utils.sheet_to_json(ws2,{defval:null});
+        var newObj=orows.filter(function(r){return r['Vendedor'];}).map(function(r){
+          return{n:r['Vendedor'].trim(),
+            objRev:parseFloat(r['Obj Revenue TCV 2026'])||0,
+            objTCV:parseFloat(r['Obj TCV'])||0};
+        });
+        if(newObj.length)OBJETIVOS=newObj;
+      }
+
+      // Lee Oportunidades
+      var ws1=wb2.Sheets['Oportunidades Cerradas 2026'];
+      if(!ws1)throw new Error('Hoja "Oportunidades Cerradas 2026" no encontrada');
+      var rows=XLSX.utils.sheet_to_json(ws1,{defval:null});
+      function g(row,name){
+        var k=Object.keys(row).find(function(k){return k.trim().toLowerCase()===name.toLowerCase();});
+        return k!=null?row[k]:null;
+      }
+      RAW=rows.filter(function(r){return g(r,'cliente');}).map(function(r){
+        var tcvPctRaw=g(r,'% tcv contabilizado');
+        var tcvFijoRaw=g(r,'tcv contabilizado importe');
+        var tcvPct=null,tcvFijo=null;
+        if(tcvPctRaw!=null&&tcvPctRaw!==''){var n=parseFloat(tcvPctRaw);if(!isNaN(n))tcvPct=n>1?n/100:n;}
+        if(tcvFijoRaw!=null&&tcvFijoRaw!==''){var m2=parseFloat(tcvFijoRaw);if(!isNaN(m2))tcvFijo=m2;}
+        return{
+          cliente:(g(r,'cliente')||'').trim(),opp:(g(r,'oportunidad')||'').trim(),
+          o1:(g(r,'offering 1')||'').trim(),p1:parseFloat(g(r,'% offering 1'))||0,
+          o2:(g(r,'offering 2')||'').trim(),p2:parseFloat(g(r,'% offering 2'))||0,
+          o3:(g(r,'offering 3')||'').trim(),p3:parseFloat(g(r,'% offering 3'))||0,
+          vend:(g(r,'vendedor')||'').trim(),tc:(g(r,'tipo contrato')||'').trim(),
+          bid:(g(r,'bid office')||'').trim(),org:(g(r,'origen st/cu')||'').trim(),
+          revB:parseFloat(g(r,'rev bruto tcv 2026'))||0,tcvB:parseFloat(g(r,'tcv bruto'))||0,
+          tcvPct:tcvPct,tcvFijo:tcvFijo,com:(g(r,'comentarios')||'').trim()
+        };
+      });
+      OPPS=enrichOpps(RAW);
+      buildFilters();renderOpp();renderObj();
+      var ap=document.querySelector('.tab-panel.active');
+      if(ap&&ap.id==='tab-analisis')renderCharts();
+      statusEl.className='file-status';
+      statusEl.textContent='Cargado: '+file.name+' ('+OPPS.length+' oportunidades, '+OBJETIVOS.length+' vendedores)';
+      zoneEl.className='file-zone loaded';
+    }catch(err){
+      statusEl.className='file-status error';
+      statusEl.textContent='Error: '+err.message;
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ═══ TABS ═══
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='analisis')setTimeout(renderCharts,60);
+  if(name==='objetivos')setTimeout(renderVendedorChart,60);
+}
+
+// ═══ CARGA DESDE JSON (Power Automate) ═══
+// Pon aquí la URL del JSON generado por Power Automate en SharePoint
+// Ejemplo: 'https://tuempresa.sharepoint.com/sites/TuSitio/Documentos/datos_st.json'
+var SITE_URL = 'https://gft365.sharepoint.com/sites/Sales-Transformation-Spain-Objetivos';
+
+function applyJsonData(data){
+  // ── Parametría: objeto con 7 arrays (uno por tabla) ──
+  var p=data.parametria||{};
+  if(p.offerings&&p.offerings.length){
+    var newOwner={};
+    p.offerings.forEach(function(r){
+      if(r.Offering&&r.Responsable)
+        newOwner[r.Offering.toLowerCase().replace(/\s/g,'')]=r.Responsable;
+    });
+    if(Object.keys(newOwner).length)OFFERING_OWNER=newOwner;
+  }
+  if(p.sector&&p.sector.length){
+    var newCEM={},newDEM={};
+    p.sector.forEach(function(r){
+      if(r.Sector){if(r.CEM)newCEM[r.Sector]=r.CEM; if(r.DEM)newDEM[r.Sector]=r.DEM;}
+    });
+    if(Object.keys(newCEM).length)SECTOR_CEM=newCEM;
+    if(Object.keys(newDEM).length)SECTOR_DEM=newDEM;
+  }
+  if(p.clientes&&p.clientes.length){
+    var newCSec={},newCCM={};
+    p.clientes.forEach(function(r){
+      if(r.Cliente){
+        if(r.Sector)newCSec[r.Cliente]=r.Sector;
+        if(r.CM!=null)newCCM[r.Cliente]=r.CM;
+      }
+    });
+    if(Object.keys(newCSec).length)CLIENTE_SECTOR=newCSec;
+    if(Object.keys(newCCM).length)CLIENTE_CM=newCCM;
+  }
+  // ── Objetivos ──
+  if(data.objetivos&&data.objetivos.length){
+    OBJETIVOS=data.objetivos.filter(function(r){return r['Vendedor'];}).map(function(r){
+      return{n:r['Vendedor'].trim(),
+        objRev:parseFloat(r['Obj Revenue TCV 2026'])||0,
+        objTCV:parseFloat(r['Obj TCV'])||0};
+    });
+  }
+  // ── Oportunidades ──
+  if(data.oportunidades&&data.oportunidades.length){
+    RAW=data.oportunidades.filter(function(r){return r['Cliente'];}).map(function(r){
+      var tcvPctRaw=r['% TCV contabilizado'];
+      var tcvFijoRaw=r['TCV contabilizado importe'];
+      var tcvPct=null,tcvFijo=null;
+      if(tcvPctRaw!=null&&tcvPctRaw!==''){var n=parseFloat(tcvPctRaw);if(!isNaN(n))tcvPct=n>1?n/100:n;}
+      if(tcvFijoRaw!=null&&tcvFijoRaw!==''){var m2=parseFloat(tcvFijoRaw);if(!isNaN(m2))tcvFijo=m2;}
+      return{
+        cliente:(r['Cliente']||'').trim(),opp:(r['Oportunidad']||'').trim(),
+        o1:(r['Offering 1']||'').trim(),  p1:parseFloat(r['% Offering 1'])||0,
+        o2:(r['Offering 2']||'').trim(),  p2:parseFloat(r['% Offering 2'])||0,
+        o3:(r['Offering 3']||'').trim(),  p3:parseFloat(r['% Offering 3'])||0,
+        vend:(r['Vendedor']||'').trim(),  tc:(r['Tipo Contrato']||'').trim(),
+        bid:(r['Bid Office']||'').trim(), org:(r['Origen ST/CU']||'').trim(),
+        revB:parseFloat(r['Rev Bruto TCV 2026'])||0,
+        tcvB:parseFloat(r['TCV Bruto'])||0,
+        tcvPct:tcvPct,tcvFijo:tcvFijo,
+        com:(r['Comentarios']||'').trim()
+      };
+    });
+    OPPS=enrichOpps(RAW);
+  }
+  buildFilters();renderOpp();renderObj();
+  var ap=document.querySelector('.tab-panel.active');
+  if(ap&&ap.id==='tab-analisis')renderCharts();
+  if(ap&&ap.id==='tab-objetivos')renderVendedorChart();
+}
+
+// ═══ LECTURA DESDE SHAREPOINT LISTS ═══
+var SP_HEADERS = {'Accept':'application/json;odata=nometadata','Content-Type':'application/json'};
+
+function spFetch(listName, select){
+  var url=SITE_URL+"/_api/web/lists/getbytitle('"+listName+"')/items?$top=500";
+  if(select)url+="&$select="+select;
+  return fetch(url,{credentials:'include',headers:SP_HEADERS})
+    .then(function(r){
+      if(!r.ok)throw new Error(listName+': HTTP '+r.status);
+      return r.json();
+    })
+    .then(function(d){return d.value||[];});
+}
+
+function loadFromSharePoint(){
+  var statusEl=document.getElementById('file-status');
+  var zoneEl=document.getElementById('file-zone');
+  statusEl.className='file-status';
+  statusEl.textContent='Cargando desde SharePoint...';
+
+  Promise.all([
+    spFetch('ST_Oportunidades','Title,Oportunidad,Offering1,PctOffering1,Offering2,PctOffering2,Offering3,PctOffering3,Vendedor,TipoContrato,BidOffice,Origen,RevBruto,TCVBruto,PctTCVCont,TCVContImporte,Comentarios'),
+    spFetch('ST_Objetivos','Title,ObjRevTCV,ObjRev2026,ObjTCV'),
+    spFetch('ST_Parametria_Offerings','Title,Responsable'),
+    spFetch('ST_Parametria_Sector','Title,CEM,DEM'),
+    spFetch('ST_Parametria_Clientes','Title,Sector,CM'),
+  ])
+  .then(function(results){
+    var opps=results[0],objs=results[1],offs=results[2],secs=results[3],clis=results[4];
+
+    // Offerings → Responsable
+    if(offs.length){
+      var newOwner={};
+      offs.forEach(function(r){if(r.Title&&r.Responsable)newOwner[r.Title.toLowerCase().replace(/\s/g,'')]=r.Responsable;});
+      if(Object.keys(newOwner).length)OFFERING_OWNER=newOwner;
+    }
+    // Sector → CEM/DEM
+    if(secs.length){
+      var newCEM={},newDEM={};
+      secs.forEach(function(r){if(r.Title){if(r.CEM)newCEM[r.Title]=r.CEM;if(r.DEM)newDEM[r.Title]=r.DEM;}});
+      if(Object.keys(newCEM).length)SECTOR_CEM=newCEM;
+      if(Object.keys(newDEM).length)SECTOR_DEM=newDEM;
+    }
+    // Clientes → Sector/CM
+    if(clis.length){
+      var newCSec={},newCCM={};
+      clis.forEach(function(r){if(r.Title){if(r.Sector)newCSec[r.Title]=r.Sector;if(r.CM!=null)newCCM[r.Title]=r.CM;}});
+      if(Object.keys(newCSec).length)CLIENTE_SECTOR=newCSec;
+      if(Object.keys(newCCM).length)CLIENTE_CM=newCCM;
+    }
+    // Objetivos
+    if(objs.length){
+      OBJETIVOS=objs.filter(function(r){return r.Title;}).map(function(r){
+        return{n:r.Title.trim(),objRev:parseFloat(r.ObjRevTCV)||0,objTCV:parseFloat(r.ObjTCV)||0};
+      });
+    }
+    // Oportunidades
+    if(opps.length){
+      RAW=opps.filter(function(r){return r.Title;}).map(function(r){
+        var tcvPct=null,tcvFijo=null;
+        if(r.PctTCVCont!=null&&r.PctTCVCont!==''){var n=parseFloat(r.PctTCVCont);if(!isNaN(n))tcvPct=n>1?n/100:n;}
+        if(r.TCVContImporte!=null&&r.TCVContImporte!==''){var m=parseFloat(r.TCVContImporte);if(!isNaN(m))tcvFijo=m;}
+        return{
+          cliente:r.Title.trim(),          opp:(r.Oportunidad||'').trim(),
+          o1:(r.Offering1||'').trim(),      p1:parseFloat(r.PctOffering1)||0,
+          o2:(r.Offering2||'').trim(),      p2:parseFloat(r.PctOffering2)||0,
+          o3:(r.Offering3||'').trim(),      p3:parseFloat(r.PctOffering3)||0,
+          vend:(r.Vendedor||'').trim(),     tc:(r.TipoContrato||'').trim(),
+          bid:(r.BidOffice||'').trim(),     org:(r.Origen||'').trim(),
+          revB:parseFloat(r.RevBruto)||0,   tcvB:parseFloat(r.TCVBruto)||0,
+          tcvPct:tcvPct,tcvFijo:tcvFijo,   com:(r.Comentarios||'').trim()
+        };
+      });
+      OPPS=enrichOpps(RAW);
+    }
+
+    buildFilters();renderOpp();renderObj();
+    var ap=document.querySelector('.tab-panel.active');
+    if(ap&&ap.id==='tab-analisis')renderCharts();
+    if(ap&&ap.id==='tab-objetivos')renderVendedorChart();
+
+    var ts=new Date().toLocaleTimeString('es-ES');
+    statusEl.className='file-status';
+    statusEl.textContent='Actualizado desde SharePoint \u2014 '+ts+' ('+OPPS.length+' oportunidades)';
+    zoneEl.className='file-zone loaded';
+  })
+  .catch(function(err){
+    statusEl.className='file-status error';
+    statusEl.textContent='Error SharePoint: '+err.message+'. Usa Cargar Excel como alternativa.';
+    console.error('SP error:',err);
+  });
+}
+
+// Auto-refresh cada 5 minutos
+function startAutoRefresh(){
+  loadFromSharePoint();
+  setInterval(loadFromSharePoint,5*60*1000);
+}
+
+function init(){buildFilters();renderOpp();renderObj();startAutoRefresh();}
+init();
+</script>
+</body>
+</html>
